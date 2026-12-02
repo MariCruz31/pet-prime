@@ -1,3 +1,4 @@
+
 package com.petprime.backend.entity;
 
 import com.petprime.backend.enums.Cortesia;
@@ -49,6 +50,9 @@ public class Agendamento {
     @Column(nullable = false)
     private LocalTime horario;
 
+    @Column(length = 300)
+    private String observacoes;
+
     protected Agendamento() {
     }
 
@@ -68,11 +72,23 @@ public class Agendamento {
         LocalDate data,
         LocalTime horario
     ) {
+        this(pet, servico, cortesia, data, horario, null);
+    }
+
+    public Agendamento(
+        Pet pet,
+        TipoServico servico,
+        Cortesia cortesia,
+        LocalDate data,
+        LocalTime horario,
+        String observacoes
+    ) {
         this.pet = pet;
         this.servico = servico;
         this.cortesia = cortesia != null ? cortesia : Cortesia.NENHUMA;
         this.data = data;
         this.horario = horario;
+        this.observacoes = observacoes;
     }
 
     public Long getId() {
@@ -97,5 +113,9 @@ public class Agendamento {
 
     public LocalTime getHorario() {
         return horario;
+    }
+
+    public String getObservacoes() {
+        return observacoes;
     }
 }

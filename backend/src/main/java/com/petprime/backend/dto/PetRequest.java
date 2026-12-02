@@ -1,3 +1,4 @@
+
 package com.petprime.backend.dto;
 
 import com.petprime.backend.enums.Especie;
@@ -8,7 +9,11 @@ import jakarta.validation.constraints.Size;
 
 public record PetRequest(
     @NotBlank(message = "O nome do pet e obrigatorio")
-    @Size(max = 120)
+    @Size(
+        min = 2,
+        max = 120,
+        message = "O nome do pet deve ter entre 2 e 120 caracteres"
+    )
     String nome,
 
     @NotNull(message = "A especie e obrigatoria")

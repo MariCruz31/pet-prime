@@ -1,3 +1,4 @@
+
 package com.petprime.backend.service;
 
 import com.petprime.backend.dto.AgendamentoRequest;
@@ -63,7 +64,8 @@ public class AgendamentoService {
             request.servico(),
             request.cortesia(),
             request.data(),
-            request.horario()
+            request.horario(),
+            request.observacoes()
         );
 
         try {
@@ -77,6 +79,7 @@ public class AgendamentoService {
                 salvo.getCortesia(),
                 salvo.getData(),
                 salvo.getHorario(),
+                salvo.getObservacoes(),
                 "Agendamento confirmado com sucesso"
             );
 

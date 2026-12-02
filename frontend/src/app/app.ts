@@ -59,6 +59,7 @@ export class App implements OnDestroy {
 
   etapa: Etapa = 1;
   tutor: TutorRequest = { nome: '', whatsapp: '' };
+
   pet: { nome: string; especie: Especie | ''; raca: string; porte: Porte | '' } = {
     nome: '',
     especie: '',
@@ -68,6 +69,7 @@ export class App implements OnDestroy {
 
   servico: TipoServico | '' = '';
   cortesia: Cortesia = 'NENHUMA';
+  observacoes = '';
   data = '';
   horarioSelecionado = '';
   horarios: HorarioResponse[] = [];
@@ -88,7 +90,7 @@ export class App implements OnDestroy {
   }
 
   get whatsappValido(): boolean {
-    return /^\d{10,11}$/.test(this.tutor.whatsapp);
+    return /^[1-9]{2}9[0-9]{8}$/.test(this.tutor.whatsapp);
   }
 
   get tutorValido(): boolean {
@@ -97,7 +99,7 @@ export class App implements OnDestroy {
 
   get nomePetValido(): boolean {
     const nome = this.pet.nome.trim();
-    return nome.length > 0 && nome.length <= 120;
+    return nome.length >= 2 && nome.length <= 120;
   }
 
   get racaValida(): boolean {
@@ -107,6 +109,10 @@ export class App implements OnDestroy {
 
   get petValido(): boolean {
     return this.nomePetValido && !!this.pet.especie && this.racaValida && !!this.pet.porte;
+  }
+
+  get observacoesValidas(): boolean {
+    return this.observacoes.length <= 300;
   }
 
   get domingoSelecionado(): boolean {
@@ -126,7 +132,7 @@ export class App implements OnDestroy {
   }
 
   get agendamentoValido(): boolean {
-    return !!this.servico && this.dataValida && this.horarioValido;
+    return !!this.servico && this.dataValida && this.horarioValido && this.observacoesValidas;
   }
 
   get horariosLivres(): number {
@@ -243,6 +249,7 @@ export class App implements OnDestroy {
       cortesia: this.cortesia,
       data: this.data,
       horario: this.horarioSelecionado,
+      observacoes: this.observacoes.trim() || undefined,
     };
 
     this.erro = '';
@@ -275,6 +282,7 @@ export class App implements OnDestroy {
     this.pet = { nome: '', especie: '', raca: '', porte: '' };
     this.servico = '';
     this.cortesia = 'NENHUMA';
+    this.observacoes = '';
     this.data = '';
     this.horarioSelecionado = '';
     this.horarios = [];

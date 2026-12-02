@@ -14,8 +14,32 @@ public record AgendamentoResponse(
     Cortesia cortesia,
     LocalDate data,
     LocalTime horario,
+    String observacoes,
     String mensagem
 ) {
+
+    public AgendamentoResponse(
+        Long id,
+        String nomeTutor,
+        String nomePet,
+        TipoServico servico,
+        Cortesia cortesia,
+        LocalDate data,
+        LocalTime horario,
+        String mensagem
+    ) {
+        this(
+            id,
+            nomeTutor,
+            nomePet,
+            servico,
+            cortesia,
+            data,
+            horario,
+            null,
+            mensagem
+        );
+    }
 
     public AgendamentoResponse(
         Long id,
@@ -34,6 +58,7 @@ public record AgendamentoResponse(
             Cortesia.NENHUMA,
             data,
             horario,
+            null,
             mensagem
         );
     }

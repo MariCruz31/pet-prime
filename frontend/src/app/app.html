@@ -125,7 +125,9 @@
                   />
 
                   @if (tentouTutor && !whatsappValido) {
-                    <p class="field-error">Informe 10 ou 11 números, incluindo o DDD.</p>
+                    <p class="field-error">
+                      Informe um celular com DDD e 11 dígitos, começando com 9 após o DDD.
+                    </p>
                   }
                 </div>
               </div>
@@ -161,7 +163,7 @@
                     [class.field-invalid]="tentouPet && !nomePetValido"
                   />
                   @if (tentouPet && !nomePetValido) {
-                    <p class="field-error">Informe o nome do pet.</p>
+                    <p class="field-error">Informe um nome de 2 a 120 caracteres.</p>
                   }
                 </div>
 
@@ -313,6 +315,29 @@
                   </select>
                 </div>
 
+                <!-- OBSERVAÇÕES DO TUTOR -->
+                <div class="field">
+                  <label for="observacoes">Observações para o atendimento (opcional)</label>
+                  <textarea
+                    id="observacoes"
+                    rows="3"
+                    maxlength="300"
+                    placeholder="Ex.: Meu pet tem alergia a perfumes. Não utilizar produtos com fragrância."
+                    [(ngModel)]="observacoes"
+                    [class.field-invalid]="tentouAgendamento && !observacoesValidas"
+                    aria-describedby="observacoes-ajuda"
+                  ></textarea>
+
+                  <p id="observacoes-ajuda">
+                    Informe cuidados ou preferências importantes para seu pet.
+                    {{ observacoes.length }}/300 caracteres.
+                  </p>
+
+                  @if (tentouAgendamento && !observacoesValidas) {
+                    <p class="field-error">As observações devem ter no máximo 300 caracteres.</p>
+                  }
+                </div>
+
                 <div class="field">
                   <label for="data-agendamento">
                     Data do agendamento <span class="required">*</span>
@@ -402,6 +427,13 @@
                       horarioSelecionado ? formatarHorario(horarioSelecionado) : '—'
                     }}</strong>
                   </div>
+
+                  @if (observacoes.trim()) {
+                    <div class="summary-line">
+                      <span>Observações</span>
+                      <strong>{{ observacoes }}</strong>
+                    </div>
+                  }
                 </div>
               </div>
 
@@ -452,6 +484,13 @@
               <div class="summary-line">
                 <span>Horário</span><strong>{{ formatarHorario(sucesso.horario) }}</strong>
               </div>
+
+              @if (sucesso.observacoes?.trim()) {
+                <div class="summary-line">
+                  <span>Observações</span>
+                  <strong>{{ sucesso.observacoes }}</strong>
+                </div>
+              }
             </div>
 
             <button class="btn btn-primary btn-new" type="button" (click)="novoAgendamento()">

@@ -27,6 +27,7 @@ export interface AgendamentoRequest {
   cortesia: Cortesia;
   data: string; // AAAA-MM-DD
   horario: string; // HH:mm:ss
+  observacoes?: string;
 }
 
 export interface AgendamentoResponse {
@@ -37,6 +38,7 @@ export interface AgendamentoResponse {
   cortesia: Cortesia;
   data: string;
   horario: string;
+  observacoes: string | null;
   mensagem: string;
 }
 

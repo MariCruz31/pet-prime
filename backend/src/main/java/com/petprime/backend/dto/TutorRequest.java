@@ -20,8 +20,8 @@ public record TutorRequest(
 
     @NotBlank(message = "O WhatsApp e obrigatorio")
     @Pattern(
-        regexp = "^[0-9]{10,11}$",
-        message = "Informe o WhatsApp com DDD e apenas numeros"
+        regexp = "^[1-9]{2}9[0-9]{8}$",
+        message = "Informe um celular com DDD, 11 digitos e apenas numeros"
     )
     String whatsapp
 
