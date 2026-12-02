@@ -1,7 +1,12 @@
 /** Tipos compatíveis com os records e enums do backend Pet Prime. */
+
 export type Especie = 'CACHORRO' | 'GATO';
+
 export type Porte = 'PEQUENO' | 'MEDIO' | 'GRANDE';
-export type TipoServico = 'BANHO' | 'TOSA';
+
+export type TipoServico = 'BANHO' | 'BANHO_PELE_SENSIVEL' | 'TOSA';
+
+export type Cortesia = 'LACO' | 'BANDANA_FEMININA' | 'BANDANA_MASCULINA' | 'NENHUMA';
 
 export interface TutorRequest {
   nome: string;
@@ -19,6 +24,7 @@ export interface AgendamentoRequest {
   tutor: TutorRequest;
   pet: PetRequest;
   servico: TipoServico;
+  cortesia: Cortesia;
   data: string; // AAAA-MM-DD
   horario: string; // HH:mm:ss
 }
@@ -28,6 +34,7 @@ export interface AgendamentoResponse {
   nomeTutor: string;
   nomePet: string;
   servico: TipoServico;
+  cortesia: Cortesia;
   data: string;
   horario: string;
   mensagem: string;

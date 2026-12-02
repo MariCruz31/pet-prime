@@ -11,18 +11,25 @@ import com.petprime.backend.exception.HorarioIndisponivelException;
 import com.petprime.backend.repository.AgendamentoRepository;
 import com.petprime.backend.validation.PoliticaAgendamento;
 import com.petprime.backend.validation.RegraAgendamento;
+import java.sql.SQLException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AgendamentoService {
+
+    private static final Logger log =
+        LoggerFactory.getLogger(AgendamentoService.class);
 
     private final TutorService tutorService;
     private final PetService petService;
@@ -43,7 +50,7 @@ public class AgendamentoService {
 
     @Transactional
     public AgendamentoResponse cadastrar(AgendamentoRequest request) {
-        // Polimorfismo: cada implementacao aplica sua regra por meio da interface.
+
         for (RegraAgendamento regra : regras) {
             regra.validar(request);
         }
@@ -52,37 +59,80 @@ public class AgendamentoService {
         Pet pet = petService.cadastrar(request.pet(), tutor);
 
         Agendamento novo = new Agendamento(
-            pet, request.servico(), request.data(), request.horario()
+            pet,
+            request.servico(),
+            request.cortesia(),
+            request.data(),
+            request.horario()
         );
 
         try {
-            // O UNIQUE do banco protege contra duas reservas simultaneas.
             Agendamento salvo = agendamentoRepository.saveAndFlush(novo);
+
             return new AgendamentoResponse(
-                salvo.getId(), tutor.getNome(), pet.getNome(), salvo.getServico(),
-                salvo.getData(), salvo.getHorario(), "Agendamento confirmado com sucesso"
+                salvo.getId(),
+                tutor.getNome(),
+                pet.getNome(),
+                salvo.getServico(),
+                salvo.getCortesia(),
+                salvo.getData(),
+                salvo.getHorario(),
+                "Agendamento confirmado com sucesso"
             );
+
         } catch (DataIntegrityViolationException ex) {
-            throw new HorarioIndisponivelException("Horario ja preenchido. Escolha outro horario");
+
+            if (conflitoDeHorario(ex)) {
+                throw new HorarioIndisponivelException(
+                    "Horario ja preenchido. Escolha outro horario"
+                );
+            }
+
+            log.error("Erro de integridade ao salvar agendamento", ex);
+            throw ex;
         }
+    }
+
+    private boolean conflitoDeHorario(DataIntegrityViolationException ex) {
+        Throwable causa = ex;
+
+        while (causa != null) {
+            if (causa instanceof SQLException sql
+                && "23505".equals(sql.getSQLState())
+                && sql.getMessage() != null
+                && sql.getMessage().toUpperCase(Locale.ROOT)
+                    .contains("UK_AGENDAMENTO_DATA_HORARIO")) {
+                return true;
+            }
+
+            causa = causa.getCause();
+        }
+
+        return false;
     }
 
     @Transactional(readOnly = true)
     public HorariosDisponiveisResponse consultarHorarios(LocalDate data) {
+
         LocalDate hoje = LocalDate.now(PoliticaAgendamento.FUSO);
+
         if (data.isBefore(hoje) || data.getDayOfWeek() == DayOfWeek.SUNDAY) {
             return new HorariosDisponiveisResponse(data, List.of());
         }
 
-        Set<LocalTime> ocupados = agendamentoRepository.findByData(data).stream()
+        Set<LocalTime> ocupados = agendamentoRepository.findByData(data)
+            .stream()
             .map(Agendamento::getHorario)
             .collect(Collectors.toSet());
 
         LocalTime agora = LocalTime.now(PoliticaAgendamento.FUSO);
-        List<HorarioResponse> horarios = PoliticaAgendamento.HORARIOS.stream()
+
+        List<HorarioResponse> horarios = PoliticaAgendamento.HORARIOS
+            .stream()
             .map(horario -> new HorarioResponse(
                 horario,
-                !ocupados.contains(horario) && (!data.equals(hoje) || horario.isAfter(agora))
+                !ocupados.contains(horario)
+                    && (!data.equals(hoje) || horario.isAfter(agora))
             ))
             .toList();
 

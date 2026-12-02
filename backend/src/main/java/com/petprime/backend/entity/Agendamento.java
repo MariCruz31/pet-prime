@@ -1,5 +1,6 @@
 package com.petprime.backend.entity;
 
+import com.petprime.backend.enums.Cortesia;
 import com.petprime.backend.enums.TipoServico;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -38,6 +39,10 @@ public class Agendamento {
     @Column(nullable = false, length = 20)
     private TipoServico servico;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private Cortesia cortesia;
+
     @Column(name = "data_agendamento", nullable = false)
     private LocalDate data;
 
@@ -47,9 +52,25 @@ public class Agendamento {
     protected Agendamento() {
     }
 
-    public Agendamento(Pet pet, TipoServico servico, LocalDate data, LocalTime horario) {
+    public Agendamento(
+        Pet pet,
+        TipoServico servico,
+        LocalDate data,
+        LocalTime horario
+    ) {
+        this(pet, servico, Cortesia.NENHUMA, data, horario);
+    }
+
+    public Agendamento(
+        Pet pet,
+        TipoServico servico,
+        Cortesia cortesia,
+        LocalDate data,
+        LocalTime horario
+    ) {
         this.pet = pet;
         this.servico = servico;
+        this.cortesia = cortesia != null ? cortesia : Cortesia.NENHUMA;
         this.data = data;
         this.horario = horario;
     }
@@ -64,6 +85,10 @@ public class Agendamento {
 
     public TipoServico getServico() {
         return servico;
+    }
+
+    public Cortesia getCortesia() {
+        return cortesia != null ? cortesia : Cortesia.NENHUMA;
     }
 
     public LocalDate getData() {

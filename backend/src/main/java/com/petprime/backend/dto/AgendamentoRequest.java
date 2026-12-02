@@ -1,5 +1,7 @@
+
 package com.petprime.backend.dto;
 
+import com.petprime.backend.enums.Cortesia;
 import com.petprime.backend.enums.TipoServico;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -10,6 +12,7 @@ public record AgendamentoRequest(
     @NotNull(message = "Informe os dados do tutor") @Valid TutorRequest tutor,
     @NotNull(message = "Informe os dados do pet") @Valid PetRequest pet,
     @NotNull(message = "O servico e obrigatorio") TipoServico servico,
+    Cortesia cortesia,
     @NotNull(message = "A data e obrigatoria") LocalDate data,
     @NotNull(message = "O horario e obrigatorio") LocalTime horario
 ) {
